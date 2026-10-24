@@ -9,13 +9,13 @@
       "shader": "Basic"
     },
     {
-      "name": "Slugcat",
+      "name": "Grass 2",
       "pos": [ 483, 184 ],
       "depth": 2.0,
       "shader": "Basic"
     },
     {
-      "name": "Grass 2",
+      "name": "Slugcat",
       "pos": [ 483, 184 ],
       "depth": 1.8,
       "shader": "Basic"
