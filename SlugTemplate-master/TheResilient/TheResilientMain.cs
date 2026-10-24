@@ -2,6 +2,9 @@
 using System.Security.Permissions;
 using BepInEx;
 using UnityEngine;
+using System;
+using MonoMod.Cil;
+using Mono.Cecil.Cil;
 
 #pragma warning disable CS0618
 [assembly: SecurityPermission(SecurityAction.RequestMinimum, SkipVerification = true)]
@@ -25,7 +28,7 @@ namespace TheResilient
         private const int SpritePerSide = BubblePerSide * 4; //Two sides, each with 4 sprites
         private const int BubbleSpriteCount = SpritePerSide * 2;
         //2.25 radius is good, lets test a little higher REVERT BACK IF BAD
-        private const float BubbleRadius = 2.25f;
+        private const float BubbleRadius = 2.75f;
 
 
         private const float StemWidth = 1.5f;
@@ -34,6 +37,8 @@ namespace TheResilient
 
         private const float SurfaceSwimSpeed = 5f;
         private const float UnderwaterSwimForce = 1.5f;
+
+        private const float LandJumpMultiplier = 0.93f;
 
 
 
@@ -47,6 +52,8 @@ namespace TheResilient
             On.PlayerGraphics.DrawSprites += PlayerGraphics_DrawSprites;
             On.PlayerGraphics.AddToContainer += PlayerGraphics_AddToContainer;
             On.Player.UpdateAnimation += Player_UpdateAnimation;
+            On.Player.Jump += Player_Jump;
+            IL.Player.GrabUpdate += Player_GrabUpdate_IL;
 
         }
 
@@ -371,6 +378,73 @@ namespace TheResilient
 
             self.dynamicRunSpeed[0] = SurfaceSwimSpeed;
         }
+
+        private void Player_Jump(On.Player.orig_Jump orig, Player self)
+        {
+            bool reduceJump =
+                self.SlugCatClass.Equals(ResilientName) &&
+                self.bodyMode != Player.BodyModeIndex.Swimming &&
+                self.bodyMode != Player.BodyModeIndex.ZeroG &&
+                self.bodyChunks[0].submersion < 0.2f &&
+                self.bodyChunks[1].submersion < 0.2f;
+
+
+            if (!reduceJump)
+            {
+                orig(self);
+                return;
+            }
+
+            float previousFrontY = self.bodyChunks[0].vel.y;
+            float previousRearY = self.bodyChunks[1].vel.y;
+
+            orig(self);
+
+            float frontIncrease = self.bodyChunks[0].vel.y - previousFrontY;
+            float rearIncrease = self.bodyChunks[1].vel.y - previousRearY;
+
+            if (frontIncrease > 0f)
+            {
+                self.bodyChunks[0].vel.y = previousFrontY + frontIncrease * LandJumpMultiplier;
+            }
+            if (rearIncrease > 0f)
+            {
+                self.bodyChunks[1].vel.y = previousRearY + rearIncrease * LandJumpMultiplier;
+            }
+
+
+            self.jumpBoost *= LandJumpMultiplier;
+
+
+
+
+
+
+
+        }
+
+
+        private void Player_GrabUpdate_IL(ILContext il)
+        {
+
+            ILCursor cursor = new ILCursor(il);
+
+
+            if (!cursor.TryGotoNext(MoveType.After, x => x.MatchCallOrCallvirt<Player>("get_isRivulet")))
+            {
+                Logger.LogError("Underwater eat bad no eat check or something");
+                return;
+            }
+            cursor.Emit(OpCodes.Ldarg_0);
+
+            cursor.EmitDelegate<Func<bool, Player, bool>>((isRivulet, Player) => isRivulet || Player.SlugCatClass.Equals(ResilientName));
+
+
+
+
+        }
+
+
 
 
 

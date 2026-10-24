@@ -26,7 +26,20 @@
       <HintPath>..\lib\UnityEngine.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="UnityEngine.CoreModule">
+	<Reference Include="MonoMod.Utils">
+		<HintPath>..\lib\MonoMod.Utils.dll</HintPath>
+		<Private>False</Private>
+	</Reference>
+
+	<Reference Include="MonoMod.RuntimeDetour">
+		<HintPath>..\lib\MonoMod.RuntimeDetour.dll</HintPath>
+		<Private>False</Private>
+	</Reference>
+
+	<Reference Include="Mono.Cecil">
+		<HintPath>..\lib\Mono.Cecil.dll</HintPath>
+		<Private>False</Private>
+	</Reference>
       
 
 
@@ -46,7 +59,8 @@
 
 
 
-<HintPath>..\lib\UnityEngine.CoreModule.dll</HintPath>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>..\lib\UnityEngine.CoreModule.dll</HintPath>
 
       <Private>False</Private>
     </Reference>

@@ -25,6 +25,12 @@
       "pos": [ 483, 184 ],
       "depth": 1.5,
       "shader": "Basic"
+    },
+    {
+      "name": "Sleep",
+      "pos": [0, 0],
+      "depth": 2.0,
+      "shader": "Basic"
     }
   ],
   "idle_depths": [ 2.0 ],

@@ -1,0 +1,13 @@
+{
+  "id": "Sleep_TheResilient",
+  "scene_folder": "scenes/sleep_theresilient",
+  "images": [
+    {
+      "name": "Sleep",
+      "pos": [0, 0],
+      "depth": 2.0,
+      "shader": "Basic"
+    }
+  ],
+  "idle_depths": [2.0]
+}

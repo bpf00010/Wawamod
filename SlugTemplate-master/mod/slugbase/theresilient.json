@@ -15,6 +15,7 @@
     "diet": {
       "base": "Rivulet",
       "plants": 1.0
+    
     },
     "select_menu_scene": "Slugcat_TheResilient"
   }
