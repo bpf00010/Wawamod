@@ -1,7 +1,7 @@
 ﻿{
   "id": "TheResilient",
   "name": "The Resilient",
-  "description": "An aquatic slugcat sustained by internal bubbleweed air sacs, navigating a deeply submerged world.",
+  "description": "A curious creature that is neither plant nor beast. <LINE>Lost in a strange and foreign land, you must find your own path.",
   "features": {
     "color": "2E8B57",
     "walk_speed": 0.75,
@@ -15,8 +15,10 @@
     "diet": {
       "base": "Rivulet",
       "plants": 1.0
-    
+
     },
-    "select_menu_scene": "Slugcat_TheResilient"
+    "select_menu_scene": "Slugcat_TheResilient",
+    "select_menu_scene_ascended": "Ghost_TheResilient",
+    "sleep_scene": "Sleep_TheResilient"
   }
 }
