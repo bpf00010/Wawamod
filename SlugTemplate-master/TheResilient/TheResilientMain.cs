@@ -54,11 +54,12 @@ namespace TheResilient
             On.Player.UpdateAnimation += Player_UpdateAnimation;
             On.Player.Jump += Player_Jump;
             IL.Player.GrabUpdate += Player_GrabUpdate_IL;
+            BubbleweedEating.Enable();
 
         }
 
         //try a spawn based implementation first?
-
+        //Sprite editing borrowed mostly from SporeCat
         private void PlayerGraphics_InitiateSprites(On.PlayerGraphics.orig_InitiateSprites orig, PlayerGraphics self, RoomCamera.SpriteLeaser spriteLeaser, RoomCamera rCam)
         {
             orig(self, spriteLeaser, rCam);
@@ -141,7 +142,8 @@ namespace TheResilient
 
         }
 
-
+        
+        
         private void PlayerGraphics_DrawSprites(On.PlayerGraphics.orig_DrawSprites orig, PlayerGraphics self, RoomCamera.SpriteLeaser spriteLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
         {
             orig(self, spriteLeaser, rCam, timeStacker, camPos);
@@ -168,6 +170,7 @@ namespace TheResilient
 
             RoomPalette palette = rCam.currentPalette;
 
+            //bubble color selection
             Color outerColor = Color.Lerp(Color.Lerp(palette.blackColor, new Color(0f, 1f, 0.4f), 0.4f), palette.fogColor, 0.2f);
 
             Color innerColor = Color.Lerp(outerColor, Color.Lerp(palette.blackColor, new Color(0f, 0f, 1f), 0.4f), 0.6f);
@@ -191,7 +194,7 @@ namespace TheResilient
                 Vector2 branchDirection = new Vector2(direction * 3f, 16f).normalized;
 
 
-
+               
                 for (int bubble = 0; bubble < BubblePerSide; bubble++)
                 {
                     int index = sideIndex + bubble * 4;
@@ -209,7 +212,7 @@ namespace TheResilient
                     }
 
 
-
+                    //
 
                     FSprite stem = spriteLeaser.sprites[index];
                     FSprite outer = spriteLeaser.sprites[index + 1];
@@ -219,7 +222,7 @@ namespace TheResilient
                     Vector2 stemDirection = bubblePos - root;
 
                     float stemLength = Mathf.Max(0f, stemDirection.magnitude - BubbleRadius + 1f);
-
+                    //here is the math for the stem rotation and length and the bubble position and size as well as the shine position and size.
                     stem.x = root.x;
                     stem.y = root.y;
                     stem.rotation = Mathf.Atan2(
@@ -331,6 +334,9 @@ namespace TheResilient
                 -offset.x * sin + offset.y * cos);
         }
 
+
+        //Main swim force check via borrowed Rivulet code, made to work with Resilient 
+        //To check original............. slugcatStats class in DNSpy /Player.UpdateAnimation() -> DeepSwim
         private void Player_UpdateAnimation(On.Player.orig_UpdateAnimation orig, Player self)
         {
             orig(self);
@@ -379,6 +385,8 @@ namespace TheResilient
             self.dynamicRunSpeed[0] = SurfaceSwimSpeed;
         }
 
+
+        
         private void Player_Jump(On.Player.orig_Jump orig, Player self)
         {
             bool reduceJump =
