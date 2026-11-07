@@ -9,14 +9,14 @@ namespace TheResilient
 {
     public static class BubbleweedEating
     {
-        //high credit goes to https://github.com/urufu765/rw-scb-TheEscort
+        //high credit goes to https://github.com/urufu765/rw-scb-TheEscort //redirect to bubbleweedHUD for credit of actual coding implementation (easier to manage the class this way.)
 
         //https://github.com/Phacenox/SparkCat/blob/master/Chargeables.cs 
 
-        //for inspiration for how to do this, I did not do most of this myself, I just modified it to work with my mod.
+        //for inspiration for how to do this I just modified it to work with my mod.
 
 
-        public static float oxygen;
+        public static float oxygen = 2f;
         //each plant adds a single charge, for 2 max.
 
         public static BubbleGrass target;
@@ -28,6 +28,7 @@ namespace TheResilient
         {
             On.Player.GrabUpdate += GrabUpdate;
             On.Player.CanBeSwallowed += CanBeSwallowed;
+            On.Player.LungUpdate += LungUpdate;
         }
 
         private static bool IsResilient(Player player)
@@ -122,6 +123,34 @@ namespace TheResilient
 
 
         }
+
+        //Updates lung update and should call hook when 
+        //me when me when when when me when when me when
+        private static void LungUpdate(On.Player.orig_LungUpdate orig, Player self)
+        {
+           if (IsResilient(self) && !self.dead && self.room != null && self.firstChunk.submersion > 0.9f && !self.room.game.setupValues.invincibility && !self.chatlog && oxygen > 0f)
+            {
+
+                //set the drain rate to the submerged vanilla bubblweed form base game.
+                oxygen = Mathf.Max(0f, oxygen - 0.0009090909f);
+
+
+
+                //hopefully should set air before checking for air loss? will have to see how this works in game.
+                self.airInLungs = 1f;
+            
+            
+            
+            }
+
+
+            orig(self);
+        
+        }
+
+
+
+
 
 
 

@@ -55,8 +55,19 @@ namespace TheResilient
             On.Player.Jump += Player_Jump;
             IL.Player.GrabUpdate += Player_GrabUpdate_IL;
             BubbleweedEating.Enable();
+            BubbleweedHUD.Enable();
+            
 
         }
+
+        private void OnDisable()
+        {
+            BubbleweedHUD.Disable();
+        }
+
+
+
+
 
         //try a spawn based implementation first?
         //Sprite editing borrowed mostly from SporeCat
