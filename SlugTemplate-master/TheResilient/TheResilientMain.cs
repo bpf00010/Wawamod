@@ -56,6 +56,7 @@ namespace TheResilient
             IL.Player.GrabUpdate += Player_GrabUpdate_IL;
             BubbleweedEating.Enable();
             BubbleweedHUD.Enable();
+            GlobalFlood.Enable();
             
 
         }
@@ -63,6 +64,7 @@ namespace TheResilient
         private void OnDisable()
         {
             BubbleweedHUD.Disable();
+            GlobalFlood.Disable();
         }
 
 
