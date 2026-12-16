@@ -1,5 +1,15 @@
-﻿################################################################################
-# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
-################################################################################
-
-/SlugTemplate-master/TheResilient/obj/Debug/TheResilient.AssemblyInfo.cs
+.vs/
+**/.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+[Bb]in/
+[Oo]bj/
+**/[Bb]in/
+**/[Oo]bj/
+*.dll.config
+*.cache
+*.pdb
+SlugTemplate-master/mod/plugins/*.dll
+SlugTemplate-master/mod/plugins/*.pdb
