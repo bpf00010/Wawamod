@@ -26,7 +26,7 @@ namespace TheResilient
         //Sprites
         private const int BubblePerSide = 4;
         private const int SpritePerSide = BubblePerSide * 4; //Two sides, each with 4 sprites
-        private const int BubbleSpriteCount = SpritePerSide * 2;
+        private const int BubbleSpriteCount = SpritePerSide * 2 + 3;
         //2.25 radius is good, lets test a little higher REVERT BACK IF BAD
         private const float BubbleRadius = 2.75f;
 
@@ -39,6 +39,22 @@ namespace TheResilient
         private const float UnderwaterSwimForce = 1.5f;
 
         private const float LandJumpMultiplier = 0.93f;
+        private const bool HarmlessRain = true;
+
+
+        //Holiday Cheer!!!!!!
+        private const bool ForcedChristmas = true;
+
+        private static bool showgiftMsg = false;
+
+        
+
+        private static bool IsChristmas()
+        {
+            if (ForcedChristmas) return true;
+            DateTime now = DateTime.Now;
+            return now.Month == 12 && now.Day >= 23 && now.Day <=26;
+        }
 
 
 
@@ -57,6 +73,8 @@ namespace TheResilient
             BubbleweedEating.Enable();
             BubbleweedHUD.Enable();
             GlobalFlood.Enable();
+            On.Room.Update += Room_Update;
+            On.GlobalRain.Update += GlobalRain_Update;
             
 
         }
@@ -65,6 +83,8 @@ namespace TheResilient
         {
             BubbleweedHUD.Disable();
             GlobalFlood.Disable();
+            On.Room.Update -= Room_Update;
+            On.GlobalRain.Update -= GlobalRain_Update;
         }
 
 
@@ -119,6 +139,26 @@ namespace TheResilient
 
 
             }
+
+
+            //Santa hat inspired by Festive World (Slime_Cubed & mills888)
+            int hatIndex = startIndex + SpritePerSide * 2;
+
+            TriangleMesh.Triangle[] hatTris = new TriangleMesh.Triangle[]
+            {
+                new TriangleMesh.Triangle(0, 1, 2),
+                new TriangleMesh.Triangle(1, 2, 3),
+                new TriangleMesh.Triangle(2, 3, 4),
+                new TriangleMesh.Triangle(3, 4, 5),
+                new TriangleMesh.Triangle(4, 5, 6),
+                new TriangleMesh.Triangle(5, 6, 7),
+                new TriangleMesh.Triangle(6, 7, 8),
+            };
+
+            spriteLeaser.sprites[hatIndex] = new TriangleMesh("Futile_White", hatTris, false, false); //red hat cone
+            spriteLeaser.sprites[hatIndex + 1] = new FSprite("JetFishEyeA", true); //white pom pom
+            spriteLeaser.sprites[hatIndex + 2] = new FSprite("LizardScaleA6", true); //white forehead thingy majig
+
 
 
             self.AddToContainer(spriteLeaser, rCam, null);
@@ -265,6 +305,41 @@ namespace TheResilient
                     shine.color = Color.white;
                     shine.alpha = 0.3f;
 
+
+                    if (IsChristmas())
+                    {
+                        Color[] ornamentColoring =
+                        {
+                            new Color(.09f, 0.2f, 0.2f), //red
+                            new Color(1f, 0.80f, 0.2f), //gold
+                            new Color(0f, 0f, 1f), //green
+                            new Color(0.75f, 0.9f, 1f), //bleu swag bleu exclaimation mark question mark sadface happyface dog walking emote.
+                           
+                        };
+
+
+
+                        float twinkletwinklelittleScug = 0.5f + 0.5f * Mathf.Sin(Time.time * 4f + side * 2 + bubble);
+                        Color ornament = ornamentColoring[(bubble + side) % ornamentColoring.Length];
+                        
+
+                        outer.color = ornament;
+                        inner.color = Color.Lerp(ornament, Color.white, 0.3f + twinkletwinklelittleScug * 0.7f);
+                        shine.alpha = 0.4f + twinkletwinklelittleScug * 0.6f; //0.4 & and 0.6f look fine for shine for now changeifneed.
+                    }
+                    
+
+
+
+
+
+
+
+
+
+
+
+
                     for (int part = 0; part < 4; part++)
                     {
                         spriteLeaser.sprites[index + part].isVisible =
@@ -273,6 +348,56 @@ namespace TheResilient
                 }
 
 
+
+            }
+
+
+
+            int hatIndex = startIndex + SpritePerSide * 2;
+            TriangleMesh hatCone = (TriangleMesh)spriteLeaser.sprites[hatIndex];
+            FSprite pom = spriteLeaser.sprites[hatIndex + 1];
+            FSprite forehead = spriteLeaser.sprites[hatIndex + 2];
+
+
+            bool showHat = IsChristmas() && head.isVisible;
+            hatCone.isVisible = showHat;
+            pom.isVisible = showHat;
+            forehead.isVisible = showHat;
+
+
+
+            if (showHat)
+            {
+                float facing = head.scaleX >= 0f ? 1f : -1f;
+                Vector2 basePos = headPos + RotateWithHead(new Vector2(0f, 5f), head.rotation);
+                Vector2 leftBase = basePos + RotateWithHead(new Vector2(-7f, 0f), head.rotation);
+                Vector2 rightBase = basePos + RotateWithHead(new Vector2(7f, 0f), head.rotation);
+                Vector2 mid = basePos + RotateWithHead(new Vector2(0f, 18f), head.rotation);
+                Vector2 tip = basePos + RotateWithHead(new Vector2(-10f * facing, 14f), head.rotation);
+
+
+                Vector2 midleft = Vector2.Lerp(leftBase, mid, 0.5f);
+                Vector2 midright = Vector2.Lerp(rightBase, mid, 0.5f);
+
+                for (int i = 0; i < hatCone.vertices.Length; i++)
+                {
+                   bool isRight = i % 2 == 1;
+                   float t = (float)(i /2) / 4f; //why
+                   Vector2 a = Vector2.Lerp(isRight ? rightBase : leftBase, isRight ? midright : midleft, t);
+                   Vector2 b = Vector2.Lerp(isRight ? midright : midleft, tip, t);
+                   hatCone.MoveVertice(i, Vector2.Lerp(a, b, t));
+                }
+
+
+                hatCone.color = Color.red;
+                pom.x = tip.x;
+                pom.y = tip.y;
+                pom.color = Color.white;
+
+                forehead.x = basePos.x;
+                forehead.y = basePos.y;
+                forehead.rotation = head.rotation - 90f; //90 f is around sensible.
+                forehead.color = Color.white;
 
             }
 
@@ -475,5 +600,148 @@ namespace TheResilient
             orig(self, eu);
             
         }
+
+        private void Room_Update(On.Room.orig_Update orig, Room self)
+        {
+            orig(self);
+
+            if (!IsChristmas() || self.game == null) return;
+            
+
+            if(!showgiftMsg && self.game.cameras.Length > 0 && self.game.cameras[0].hud?.textPrompt != null)
+            {
+                
+                showgiftMsg = true;
+                var prompt = self.game.cameras[0].hud.textPrompt;
+                prompt.AddMessage("Merry Christmas!", 100, 200, false, false);
+                prompt.AddMessage("I am glad to have spent another year with you. I am happy to have you in my life no matter what.", 0, 400, false, false);
+                prompt.AddMessage("Hopefully the silly scoog with a hat and little ornaments brings you a small smile,", 0, 360, false, false);
+                prompt.AddMessage("cause genuinely there's nothing better than seeing you smile and hearing your laugh.", 0, 360, false, false);
+                prompt.AddMessage("I love you, and I can't wait for a new year with you.", 0, 360, false, false);
+
+                self.game.manager.musicPlayer?.GameRequestsSong(new MusicEvent
+                {
+                    songName = "RW_80 - Frosted Festival",
+                    prio = 1f,
+                    volume = 0.45f,
+                    fadeInTime = 2f,
+                    stopAtDeath = false,
+                    stopAtGate = false,
+                    cyclesRest = 0
+                });
+
+
+
+
+
+            }
+            
+            
+                if (UnityEngine.Random.value < 0.25f)
+                {
+                    Vector2 startPos = new Vector2(UnityEngine.Random.Range(0f, self.PixelWidth), self.PixelHeight + 10f);
+                    self.AddObject(new Snowflake(startPos));
+                }
+            
+
+
+
+
+
+
+
+
+
+
+
+        }
+
+
+        //jus tchanges the floats to 0 to remove shake
+        private void GlobalRain_Update(On.GlobalRain.orig_Update orig, GlobalRain self)
+        {
+            orig(self);
+
+            if (self.game == null || !self.game.IsStorySession || !self.game.StoryCharacter.Equals(ResilientName))
+            {
+                return;
+            }
+            self.ScreenShake = 0f;
+            self.MicroScreenShake = 0f;
+
+            if(HarmlessRain)
+            {
+                self.deathRain = null; //stops lethal rain
+                self.bulletRainDensity = 0f; //stops any deadly rain
+                self.Intensity = Mathf.Min(self.Intensity, 0.3f); //gentler rain, push seems to start around 0.35 s
+            }
+
+
+
+        }
+
+
+
+
+
+
+
+
     }
+
+    //I know its bad practice to have another class in a class
+    // but genuinely just for a snowflake on a event that comes on 3 days in a year I think its ok
+
+    //Im a noob modder anyway so
+
+    internal class Snowflake: CosmeticSprite
+    {
+        public Snowflake(Vector2 startPos)
+        {
+            pos = startPos;
+            lastPos = startPos;
+
+        }
+
+        public override void Update(bool eu)
+        {
+            base.Update(eu);
+            pos += new Vector2(Mathf.Sin(pos.y * 0.04f) * 0.4f, -1f);
+            if(pos.y < -10f) Destroy();
+
+        }
+        
+        public override void InitiateSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam)
+        {
+          sLeaser.sprites = new[]
+          {
+              new FSprite("Circle20", true)
+              {
+                  scale = 0.14f,
+                  alpha = 0.8f,
+                  color = Color.white
+              }
+          };
+
+          AddToContainer(sLeaser, rCam, rCam.ReturnFContainer("Foreground"));
+
+
+        }
+
+
+        public override void DrawSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
+        {
+            base.DrawSprites(sLeaser, rCam, timeStacker, camPos);
+            Vector2 p = Vector2.Lerp(lastPos, pos, timeStacker) - camPos;
+            sLeaser.sprites[0].x = p.x;
+            sLeaser.sprites[0].y = p.y;
+
+        }
+
+
+
+    }
+
+
+
 }

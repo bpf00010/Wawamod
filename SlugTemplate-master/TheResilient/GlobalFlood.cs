@@ -12,9 +12,9 @@ namespace TheResilient
         //rooms stay baseline for 20% then flood to 85 by 95% of cycle for now.
         //may need to incase flood start to see.
         private const float FloodStartCycle = 0.00f;
-        private const float FloodEndCycle = 0.95f;
+        private const float FloodEndCycle = 0.65f;
         private const float MinFloodHeight = 0.20f;
-        private const float MaxFloodHeight = 0.85f;
+        private const float MaxFloodHeight = 0.75f;
 
         private const bool FloodInsideRooms = false;
 
