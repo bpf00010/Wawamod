@@ -12,6 +12,9 @@ using Mono.Cecil.Cil;
 
 namespace TheResilient
 {
+
+    [BepInDependency("slime-cubed.slugbase", BepInDependency.DependencyFlags.HardDependency)]
+    
     [BepInPlugin(PLUGIN_GUID, PLUGIN_NAME, PLUGIN_VERSION)]
     public class TheResilientMain : BaseUnityPlugin
     {
@@ -61,20 +64,12 @@ namespace TheResilient
 
         public static readonly ConditionalWeakTable<RoomCamera.SpriteLeaser, StrongBox<int>> BubbleIndices = new();
 
-        private void OnEnable()
+        /*private void OnEnable()
         {
             //hook the graphics setup and locational drawing to see if we can add the sprites.
             On.PlayerGraphics.InitiateSprites += PlayerGraphics_InitiateSprites;
             On.PlayerGraphics.DrawSprites += PlayerGraphics_DrawSprites;
             On.PlayerGraphics.AddToContainer += PlayerGraphics_AddToContainer;
-            On.Player.UpdateAnimation += Player_UpdateAnimation;
-            On.Player.Jump += Player_Jump;
-            IL.Player.GrabUpdate += Player_GrabUpdate_IL;
-            BubbleweedEating.Enable();
-            BubbleweedHUD.Enable();
-            GlobalFlood.Enable();
-            On.Room.Update += Room_Update;
-            On.GlobalRain.Update += GlobalRain_Update;
             
 
         }
@@ -86,8 +81,71 @@ namespace TheResilient
             On.Room.Update -= Room_Update;
             On.GlobalRain.Update -= GlobalRain_Update;
         }
+        */
+
+        //Making a better practice based OnEnable and OnDisable below:
+
+        private bool _isInit;
+        private void OnEnable()
+        {
+          On.RainWorld.OnModsInit += RainWorld_OnModsInit;   
+        }
+
+        private void RainWorld_OnModsInit(On.RainWorld.orig_OnModsInit orig, RainWorld self)
+        {
+            orig (self);
+            if (_isInit) return;
+            _isInit = true;
+
+            try
+            {
+                On.PlayerGraphics.InitiateSprites += PlayerGraphics_InitiateSprites;
+                On.PlayerGraphics.DrawSprites += PlayerGraphics_DrawSprites;
+                On.PlayerGraphics.AddToContainer += PlayerGraphics_AddToContainer;
+                On.Player.UpdateAnimation += Player_UpdateAnimation;
+                On.Player.Jump += Player_Jump;
+                IL.Player.GrabUpdate += Player_GrabUpdate_IL;
+                BubbleweedEating.Enable();
+                BubbleweedHUD.Enable();
+                GlobalFlood.Enable();
+                On.Room.Update += Room_Update;
+                On.GlobalRain.Update += GlobalRain_Update;
+
+            }
+            catch (Exception e)
+            {
+                Logger.LogError(e);
+            }
 
 
+
+
+
+        }
+
+        private void OnDisable()
+        {
+            On.RainWorld.OnModsInit -= RainWorld_OnModsInit;
+            if (!_isInit) return;
+            _isInit = false;
+
+           
+            On.PlayerGraphics.InitiateSprites -= PlayerGraphics_InitiateSprites;
+            On.PlayerGraphics.DrawSprites -= PlayerGraphics_DrawSprites;
+            On.PlayerGraphics.AddToContainer -= PlayerGraphics_AddToContainer;
+            On.Player.UpdateAnimation -= Player_UpdateAnimation;
+            On.Player.Jump -= Player_Jump;
+            IL.Player.GrabUpdate -= Player_GrabUpdate_IL;
+            BubbleweedEating.Disable();
+            BubbleweedHUD.Disable();
+            GlobalFlood.Disable();
+            On.Room.Update -= Room_Update;
+            On.GlobalRain.Update -= GlobalRain_Update;
+
+           
+        
+
+        }
 
 
 
@@ -614,10 +672,10 @@ namespace TheResilient
                 showgiftMsg = true;
                 var prompt = self.game.cameras[0].hud.textPrompt;
                 prompt.AddMessage("Merry Christmas!", 100, 200, false, false);
-                prompt.AddMessage("I am glad to have spent another year with you. I am happy to have you in my life no matter what.", 0, 400, false, false);
-                prompt.AddMessage("Hopefully the silly scoog with a hat and little ornaments brings you a small smile,", 0, 360, false, false);
-                prompt.AddMessage("cause genuinely there's nothing better than seeing you smile and hearing your laugh.", 0, 360, false, false);
-                prompt.AddMessage("I love you, and I can't wait for a new year with you.", 0, 360, false, false);
+                prompt.AddMessage("Happy Holidays!", 0, 400, false, false);
+                prompt.AddMessage("This is awkward this message was meant for another, so I guess.. uh...", 0, 360, false, false);
+                prompt.AddMessage("Merry Christmas!", 0, 360, false, false);
+                prompt.AddMessage("Merry Christmas!", 0, 360, false, false);
 
                 self.game.manager.musicPlayer?.GameRequestsSong(new MusicEvent
                 {

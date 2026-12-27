@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using System.Runtime.CompilerServices;
 
 namespace TheResilient
 {
@@ -15,20 +16,38 @@ namespace TheResilient
 
         //for inspiration for how to do this I just modified it to work with my mod.
 
-
-        public static float oxygen = 2f;
+        //Better to make these into a CWT instead following best practices of revivfy.
+        //public static float oxygen = 2f;
         //each plant adds a single charge, for 2 max.
 
-        public static BubbleGrass target;
+        //public static BubbleGrass target;
 
-        private static int eatTimer;
+        //private static int eatTimer;
 
+        internal sealed class BubbleweedData
+        {
+            public float oxygen = 2f;
+            public int eatTimer;
+            public WeakReference<BubbleGrass> target;
+        }
+
+        
+
+        private static readonly ConditionalWeakTable<Player, BubbleweedData> DataTale = new();
+
+        internal static BubbleweedData GetBubbleweedData(this Player player) => DataTale.GetOrCreateValue(player);
 
         public static void Enable()
         {
             On.Player.GrabUpdate += GrabUpdate;
             On.Player.CanBeSwallowed += CanBeSwallowed;
             On.Player.LungUpdate += LungUpdate;
+        }
+        public static void Disable()
+        {
+            On.Player.GrabUpdate -= GrabUpdate;
+            On.Player.CanBeSwallowed -= CanBeSwallowed;
+            On.Player.LungUpdate -= LungUpdate;
         }
 
         private static bool IsResilient(Player player)
@@ -54,6 +73,7 @@ namespace TheResilient
             {
                 return;
             }
+            BubbleweedData data = self.GetBubbleweedData();
 
 
             BubbleGrass plant = null;
@@ -78,22 +98,36 @@ namespace TheResilient
                 plant != null && !plant.slatedForDeletetion &&
                 self.Consious && self.input[0].pckp && !self.input[0].thrw && !self.input[0].jmp &&
                 self.input[0].x == 0 && self.input[0].y == 0 &&
-                self.switchHandsProcess == 0f && oxygen < 2f;
+                self.switchHandsProcess == 0f && data.oxygen < 2f;
 
-            if (!canEat || plant != target)
-            {
-                eatTimer = 0;
-            }
+                bool sameTarget = plant != null
+                    && data.target != null
+                    && data.target.TryGetTarget(out BubbleGrass prev)
+                    && ReferenceEquals(prev, plant);
 
-            target = plant;
+                if (!canEat || !sameTarget)
+                {
+                    data.eatTimer = 0;
+                }
+
+                if (!canEat)
+                {
+                    data.target = null;
+                    return;
+                }
+
+                if (!sameTarget)
+                {
+                    data.target = new WeakReference<BubbleGrass>(plant);
+                }
 
 
-            if (!canEat) return;
+           
 
-            eatTimer++;
+            data.eatTimer++;
 
             //wait 30 pdates before consumption, may need to change depending.
-            if (eatTimer < 30)
+            if (data.eatTimer < 30)
             {
                 return;
             }
@@ -102,7 +136,7 @@ namespace TheResilient
             if (self.graphicsModule is PlayerGraphics graphics) graphics.BiteFly(hand);
 
             //Depleted plant will give a full charge (so just add 1 lol).
-            oxygen = Mathf.Min(2f, oxygen + 1f);
+            data.oxygen = Mathf.Min(2f, data.oxygen + 1f);
             //here is the record for consump.
 
             ((AbstractConsumable)plant.abstractPhysicalObject).Consume();
@@ -115,9 +149,9 @@ namespace TheResilient
             }
 
             plant.Destroy();
-
-            target = null;
-            eatTimer = 0;
+    
+            data.target = null;
+            data.eatTimer = 0;
 
 
 
@@ -128,11 +162,15 @@ namespace TheResilient
         //me when me when when when me when when me when
         private static void LungUpdate(On.Player.orig_LungUpdate orig, Player self)
         {
-           if (IsResilient(self) && !self.dead && self.room != null && self.firstChunk.submersion > 0.9f && !self.room.game.setupValues.invincibility && !self.chatlog && oxygen > 0f)
+
+           BubbleweedData data = self.GetBubbleweedData();
+           if (IsResilient(self) && !self.dead && self.room != null && self.firstChunk.submersion > 0.9f && !self.room.game.setupValues.invincibility && !self.chatlog && data.oxygen > 0f)
+            
+            
             {
 
                 //set the drain rate to the submerged vanilla bubblweed form base game.
-                oxygen = Mathf.Max(0f, oxygen - 0.0009090909f);
+                data.oxygen = Mathf.Max(0f, data.oxygen - 0.0009090909f);
 
 
 
@@ -143,7 +181,7 @@ namespace TheResilient
             
             }
 
-
+            
             orig(self);
         
         }

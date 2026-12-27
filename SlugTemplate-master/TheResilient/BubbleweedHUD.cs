@@ -45,7 +45,7 @@ namespace TheResilient
 
             if (self.owner is Player player && player.SlugCatClass.Equals(TheResilientMain.ResilientName) && self.foodMeter != null)
             {
-                self.AddPart(new BubbleweedMeter(self, self.foodMeter));
+                self.AddPart(new BubbleweedMeter(self, self.foodMeter, player));
             }
 
 
@@ -76,9 +76,11 @@ namespace TheResilient
             //color (obviously lmao)
             private readonly Color iconColor;
 
+            private readonly WeakReference<Player> _playerRef;
+
 
             //Count of previous charges, detect changes
-            private int lastCharges;
+            private float lastOxygen;
 
             //Remaining updates before temp reveal
             private int revealCounter;
@@ -92,24 +94,36 @@ namespace TheResilient
 
 
             //Convers oxygen into a charge count from 0 - 2 while reading existing static oxygen value.
-            private static int Charges
+           /* private static int Charges
             {
                 get
                 {
                     //FloorToInt discards fractionals, for example 1.8 will be one full charge Just because numbers are tricky when casting to UI
                     return Mathf.Clamp(Mathf.FloorToInt(BubbleweedEating.oxygen), 0, 2);
                 }
-            }
+            */
+
+            //replacing bad static with instance properties.
+
+            private float CurrentOxygen => _playerRef.TryGetTarget(out Player player) ? player.GetBubbleweedData().oxygen : 0f;
+            private int Charges => Mathf.Clamp(Mathf.FloorToInt(CurrentOxygen), 0, 2);
 
 
             //has food meter and icon sprite creation
             //Runs once HUD part is constructred
 
-            public BubbleweedMeter(HUD.HUD hud, FoodMeter foodMeter) : base(hud)
+            public BubbleweedMeter(HUD.HUD hud, FoodMeter foodMeter, Player player) : base(hud)
             {
+                
+
+
+                
                 this._foodMeter = foodMeter;
+
+                this._playerRef = new WeakReference<Player>(player);
                 //record start amount so init does not grant charge
-                lastCharges = Charges;
+
+                lastOxygen = CurrentOxygen;
 
                 var itemType = AbstractPhysicalObject.AbstractObjectType.BubbleGrass;
 
@@ -147,13 +161,12 @@ namespace TheResilient
                 //save vis before changing to draw
                 //think: previous vs current?
                 lastFade = fade;
-                int charges = Charges;
-
-
-                //want to make sure there is something displayed briefly if a charge changes, even if food meter is gone.
-                if (charges != lastCharges)
+                //this is preferable to charges so that you can see the gradual drain of oxygen not only be notified when a charge is lost.
+                //since we literally setup a visual tracking of the drain might as well make it actually accessible too.
+                float oxygen = CurrentOxygen;
+                if (!Mathf.Approximately(oxygen, lastOxygen))
                 {
-                    lastCharges = charges;
+                    lastOxygen = oxygen;
                     revealCounter = RevealDuration;
                 }
                 //whether active check
@@ -208,7 +221,7 @@ namespace TheResilient
                 {
 
                     //Each icon is one unit of stored oxygen, the second drains first.
-                    float remaining = Mathf.Clamp01(BubbleweedEating.oxygen - i);
+                    float remaining = Mathf.Clamp01(CurrentOxygen - i);
 
                     icons[i].x = position.x + i * IconSpacing;
                     icons[i].y = position.y;
