@@ -1,7 +1,19 @@
 {
   "id": "Sleep_TheResilient",
   "scene_folder": "slugbase/scenes",
-  "images": [
+    "images": [
+    {
+      "name": "Sleep",
+      "pos": [910, 110],
+      "depth": 2.8,
+      "shader": "Basic"
+    },
+    {
+      "name": "Sleep",
+      "pos": [910, 110],
+      "depth": 2.8,
+      "shader": "Basic"
+    },
     {
       "name": "Sleep",
       "pos": [910, 110],
