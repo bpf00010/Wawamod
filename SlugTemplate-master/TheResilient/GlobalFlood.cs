@@ -16,7 +16,15 @@ namespace TheResilient
         private const float MinFloodHeight = 0.20f;
         private const float MaxFloodHeight = 0.75f;
 
+        //40 ticks 
+        private const float DrainDelayTicks = 400f;
+        private const float DrainDurationTicks = 1200f;
+
+
+
         private const bool FloodInsideRooms = false;
+
+
 
         private static Hook floodLevelHook;
         private delegate float orig_FloodLevel(RoomRain self);
@@ -116,7 +124,7 @@ namespace TheResilient
 
 
 
-            float cycleT = Mathf.InverseLerp(FloodStartCycle, FloodEndCycle, self.room.world.rainCycle.CycleProgression);
+            /*float cycleT = Mathf.InverseLerp(FloodStartCycle, FloodEndCycle, self.room.world.rainCycle.CycleProgression);
             float heightFrac = Mathf.Lerp(MinFloodHeight, MaxFloodHeight, cycleT);
 
             float minLevel = self.room.waterObject.originalWaterLevel;
@@ -128,8 +136,27 @@ namespace TheResilient
             //see if this will allow vanilla flooding for deathrain to be even more extreme.
             return Mathf.Max(baseTarget, customLev);
 
+            */ 
+            //old flood only code above saving just in case ^
 
+            RainCycle rc = self.room.world.rainCycle;
 
+            
+            float riseT = Mathf.InverseLerp(FloodStartCycle, FloodEndCycle, rc.CycleProgression);
+            
+            float drainStart = rc.cycleLength + DrainDelayTicks;
+            float drainT = Mathf.InverseLerp(drainStart, drainStart + DrainDurationTicks, rc.timer);
+            
+            float targetFrac = Mathf.Lerp(MinFloodHeight, MaxFloodHeight, riseT);
+            float heightFrac = Mathf.Lerp(targetFrac, 0f, drainT);
+
+            float minLevel = self.room.waterObject.originalWaterLevel;
+            float maxLevel = self.room.PixelHeight + 40f;
+
+            float customLev = Mathf.Lerp(minLevel, maxLevel, heightFrac);
+
+            float combined = Mathf.Max(baseTarget, customLev);
+            return drainT > 0f ? Mathf.Lerp(combined, customLev, drainT) : combined;
 
             
         }
