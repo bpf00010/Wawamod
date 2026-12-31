@@ -46,7 +46,7 @@ namespace TheResilient
 
 
         //Holiday Cheer!!!!!!
-        private const bool ForcedChristmas = true;
+        private const bool ForcedChristmas = false;
 
         private static bool showgiftMsg = false;
 
