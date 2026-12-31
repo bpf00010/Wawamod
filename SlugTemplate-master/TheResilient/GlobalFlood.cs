@@ -14,11 +14,11 @@ namespace TheResilient
         private const float FloodStartCycle = 0.00f;
         private const float FloodEndCycle = 0.65f;
         private const float MinFloodHeight = 0.20f;
-        private const float MaxFloodHeight = 0.75f;
+        private const float MaxFloodHeight = 0.85f;
 
         //40 ticks 
-        private const float DrainDelayTicks = 400f;
-        private const float DrainDurationTicks = 1200f;
+        private const float DrainDelayTicks = 800f;
+        private const float DrainDurationTicks = 14400f; //6min 
 
 
 
